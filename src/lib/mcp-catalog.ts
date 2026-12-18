@@ -231,6 +231,18 @@ export const FEATURED_CONNECTORS: CatalogConnector[] = [
         },
       ],
     },
+  },  {
+    id: "health-vietnam",
+    name: "health-vietnam",
+    title: "Health Vietnam",
+    description:
+      "Read-only medical guides across 15 languages and WHO Asia-Pacific clinical calculators via zero-auth MCP (non-diagnostic; avoid PHI).",
+    category: "data",
+    badge: "verified",
+    accent: "#059669",
+    icon: "healthvietnam.com",
+    homepage: "https://github.com/healthvietnam/healthvietnam.com",
+    recipe: { kind: "http", url: "https://healthvietnam.com/mcp", transport: "streamable-http" },
   },
 ];
 
