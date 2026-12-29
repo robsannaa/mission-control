@@ -531,11 +531,21 @@ export async function patchConfig(
 
 export function extractAgentsList(configData: ConfigData): AgentEntry[] {
   const agents = isRecord(configData.parsed.agents) ? configData.parsed.agents : {};
-  const list = Array.isArray(agents.list) ? agents.list : [];
-  return list.filter(isRecord).map((entry) => ({
-    ...entry,
-    id: String(entry.id || ""),
-  })) as AgentEntry[];
+  if (Array.isArray(agents.list)) {
+    return agents.list.filter(isRecord).map((entry) => ({
+      ...entry,
+      id: String(entry.id || ""),
+    })) as AgentEntry[];
+  }
+  if (isRecord(agents.entries)) {
+    return Object.entries(agents.entries)
+      .filter(([, entry]) => isRecord(entry))
+      .map(([id, entry]) => ({
+        ...(entry as Record<string, unknown>),
+        id: String((entry as Record<string, unknown>).id || id),
+      })) as AgentEntry[];
+  }
+  return [];
 }
 
 export function extractBindings(configData: ConfigData): BindingEntry[] {
