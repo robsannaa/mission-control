@@ -400,7 +400,13 @@ export const GET = withRoute({ name: "/api/agents" }, async (_request, ctx) => {
 
     const agentsConfig = (config.agents || {}) as Record<string, unknown>;
     const defaults = (agentsConfig.defaults || {}) as Record<string, unknown>;
-    const configList = (agentsConfig.list || []) as Record<string, unknown>[];
+    const rawEntries =
+      agentsConfig.entries && typeof agentsConfig.entries === "object" && !Array.isArray(agentsConfig.entries)
+        ? Object.entries(agentsConfig.entries as Record<string, unknown>)
+            .filter(([, v]) => v && typeof v === "object" && !Array.isArray(v))
+            .map(([id, v]) => ({ ...(v as Record<string, unknown>), id: String((v as Record<string, unknown>).id || id) }))
+        : [];
+    const configList = (Array.isArray(agentsConfig.list) ? agentsConfig.list : rawEntries) as Record<string, unknown>[];
 
     // Also incorporate the resolved config — the gateway may compute additional
     // agent entries (from defaults, inheritance, or overlays) that the raw
@@ -408,11 +414,17 @@ export const GET = withRoute({ name: "/api/agents" }, async (_request, ctx) => {
     const resolved = configData ? configData.resolved : {};
     const resolvedAgents = asRecord(asRecord(resolved).agents);
     const resolvedDefaults = asRecord(resolvedAgents.defaults);
+    const resolvedEntries =
+      resolvedAgents.entries && typeof resolvedAgents.entries === "object" && !Array.isArray(resolvedAgents.entries)
+        ? Object.entries(resolvedAgents.entries as Record<string, unknown>)
+            .filter(([, v]) => v && typeof v === "object" && !Array.isArray(v))
+            .map(([id, v]) => ({ ...(v as Record<string, unknown>), id: String((v as Record<string, unknown>).id || id) }))
+        : [];
     const resolvedList = Array.isArray(resolvedAgents.list)
       ? (resolvedAgents.list as Record<string, unknown>[]).filter(
           (v) => v && typeof v === "object" && !Array.isArray(v)
         )
-      : [];
+      : resolvedEntries;
 
     // Merge parsed + resolved defaults: prefer resolved for model/workspace
     const defaultModelRaw = resolvedDefaults.model || defaults.model;
